@@ -14,6 +14,6 @@ You can write us to directly at opensource@danskecommodities.com or post a quest
 
 ## Who we are
 
-[Danske Commodities}(https://danskecommodities.com/) is a Danish energy trading company. We are part of [Equinor](https://www.equinor.com/), with over 20.000 employees and present in more than 30 countries.
+[Danske Commodities](https://danskecommodities.com/) is a Danish energy trading company. We are part of [Equinor](https://www.equinor.com/), with over 20.000 employees and present in more than 30 countries.
 
 We have for a long time been using open source software and we decided to start giving back. DotPulsar is, therefore, open-source and released under the Apache License version 2.0.
