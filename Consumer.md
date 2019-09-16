@@ -1,0 +1,111 @@
+# Consumer
+
+Need to get messages from Pulsar and acknowledge them, so that Pulsar can keep track of your progress? Then a consumer is what you want.
+
+## Creating a consumer
+
+Start with creating a [client](Client).
+
+When creating a consumer we have these options:
+
+* ConsumerName - Set the consumer name. This is optional.
+* InitialPosition - Set initial position for the subscription. Default is 'Latest'.
+* PriorityLevel - Set the priority level for the shared subscription consumer. Default is 0.
+* MessagePrefetchCount - Number of messages that will be prefetched. Default is 1000.
+* ReadCompacted - Whether to read from the compacted topic. Default is false.
+* SubscriptionName - Set the subscription name for this consumer. This is required.
+* SubscriptionType - Set the subscription type for this consumer. Default is 'Exclusive'.
+* Topic - Set the topic for this consumer. This is required.
+
+Only the subscription name and topic are required.
+
+### Create a consumer using the builder
+
+```csharp
+var consumer = client.NewConsumer()
+                     .SubscriptionName("MySubscription")
+                     .Topic("persistent://public/default/mytopic")
+                     .Create();
+```
+
+### Create a consumer without the builder
+
+```csharp
+var consumerOptions = new ConsumerOptions
+{
+    SubscriptionName = "MySubscription",
+    Topic = "persistent://public/default/mytopic"
+};
+var consumer = client.CreateConsumer(consumerOptions);
+```
+
+## Receiving messages
+
+Just call Receive() and you will get a message:
+
+```csharp
+var message = await consumer.Receive();
+Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+```
+
+The message has these properties:
+
+* MessageId - The id of the message.
+* Data - The data payload as a ReadOnlySequence<byte>.
+* EventTime - Set the event time of the message.
+* Key - Set the key of the message for routing policy.
+* KeyBytes - Set the key of the message for routing policy.
+* OrderingKey - Set the ordering key of the message for message dispatch in SubscriptionType.KeyShared mode.
+* ProducerName - The name of the producer that produced the message.
+* PublishTime - When the message was published.
+* SequenceId - Set the sequence id of the message.
+
+## Acknowledging messages
+
+You have two options when acknowledging messages.
+
+### Single acknowledgment
+
+To just acknowledge a single message:
+
+```csharp
+await consumer.Acknowledge(message);
+```
+
+### Cumulative acknowledgment
+
+To acknowledge all messages up to and include then provided message:
+
+```csharp
+await consumer.AcknowledgeCumulative(message);
+```
+
+Please do note: You can't do this if the subscription is shared!
+
+## Seeking
+
+Need to reset the cursor? What's easy:
+
+```csharp
+await consumer.Seek(MessageId.Earliest); // Provide the message-id to reset to.
+```
+
+Please do note: When seeking you will shortly be disconnected, as that's how Pulsar handles seek requests.
+
+## Unsubscribing
+
+As easy as: 
+
+```csharp
+await consumer.Unsubscribe();
+```
+
+Please do note: You can't use the consumer after unsubscribing and therefore should dispose it.
+
+## Monitoring consumer state
+
+Monitoring the state is recommended and described [here](Monitoring).
+
+## Disposing the consumer
+
+The Consumer implements IDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all consumers.
