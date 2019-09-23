@@ -21,6 +21,47 @@ Using the builder, you can specify these two options:
 
 The client supports service discovery, so any broker can be the entry point.
 
+## TLS connection
+
+DotPulsar supports four kinds of encryption policies:
+
+* EnforceUnencrypted (always use unencrypted connections)
+* EnforceEncrypted (always use encrypted connections)
+* PreferUnencrypted (use unencrypted connections if possible)
+* PreferEncrypted (use encrypted connections if possible)
+
+```csharp
+var client = PulsarClient.Builder()
+                         .ConnectionSecurity(EncryptionPolicy.EnforceEncrypted)
+                         .Build();
+```
+
+If the encryption policy is not set explicitly, it will default to 'EnforceEncrypted' if the service url scheme is 'pulsar+ssl' and 'EnforceUnencrypted' if it's 'pulsar'.
+
+When establishing an encrypted connection, we have some options regarding verification of the CA and certificate name:
+
+```csharp
+var client = PulsarClient.Builder()
+                         .TrustedCertificateAuthority(new X509Certificate2("ca.cert.pem")) //If the CA is not trusted on the host, you can add it explicitly.
+                         .VerifyCertificateAuthority(true) //Default is 'true'
+                         .VerifyCertificateName(false)     //Default is 'false'
+                         .Build();
+```
+
+## Authentication
+
+Apache Pulsar support TLS, Athenz, Kerberos and JSON Web Token authentication. Currently, DotPulsar supports the latter.
+
+### JSON Web Token authentication
+
+There's really nothing to it:
+
+```csharp
+var client = PulsarClient.Builder()
+                         .AuthenticateUsingToken("eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJKb2UifQ.ipevRNuRP6HflG8cFKnmUPtypruRC4fb1DWtoLL62SY")
+                         .Build();
+```
+
 ## Disposing the client
 
 Just call client.Dispose(), but beware that all its consumers, producers and readers will also be disposed.
