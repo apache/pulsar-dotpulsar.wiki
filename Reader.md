@@ -9,8 +9,8 @@ Start with creating a [client](Client).
 When creating a reader we have these options:
 
 * ReaderName - Set the reader name. This is optional.
-* MessagePrefetchCount - Number of messages that will be prefetched. Default is 1000.
-* ReadCompacted - Whether to read from the compacted topic. Default is false.
+* MessagePrefetchCount - Number of messages that will be prefetched. The default is 1000.
+* ReadCompacted - Whether to read from the compacted topic. The default is 'false'.
 * StartMessageId - The initial reader position is set to the specified message-id. This is required.
 * Topic - Set the topic for this reader. This is required.
 
@@ -32,21 +32,19 @@ var reader = client.NewReader()
 ### Create a reader without the builder
 
 ```csharp
-var readerOptions = new ReaderOptions
-{
-    StartMessageId = MessageId.Earliest,
-    Topic = "persistent://public/default/mytopic"
-};
-var reader = client.CreateReader(readerOptions);
+var options = new ReaderOptions(MessageId.Earliest, "persistent://public/default/mytopic");
+var reader = client.CreateReader(options);
 ```
 
 ## Receiving messages
 
-Getting the next message from the topic is easy as:
+Calling 'Messages' on a reader will return an IAsyncEnumerable.
 
 ```csharp
-var message = await reader.Receive();
-Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+await foreach (var message in reader.Messages())
+{
+    Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+}
 ```
 
 ## Monitoring reader state
@@ -55,4 +53,4 @@ Monitoring the state is recommended and described [here](Monitoring).
 
 ## Disposing the reader
 
-The Reader implements IDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all readers.
+The Reader implements IAsyncDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all readers.

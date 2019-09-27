@@ -16,8 +16,8 @@ The code above will create a client connection to "pulsar://localhost:6650" and 
 
 Using the builder, you can specify these two options:
 
-* ServiceUrl - The service URL for the Pulsar cluster. Default is "pulsar://localhost:6650)".
-* RetryInterval - The time to wait before retrying an operation or a reconnect. Default is 3 seconds.
+* ServiceUrl - The service URL for the Pulsar cluster. The default is "pulsar://localhost:6650".
+* RetryInterval - The time to wait before retrying an operation or a reconnect. The default is 3 seconds.
 
 The client supports service discovery, so any broker can be the entry point.
 
@@ -41,8 +41,9 @@ If the encryption policy is not set explicitly, it will default to 'EnforceEncry
 When establishing an encrypted connection, we have some options regarding verification of the CA and certificate name:
 
 ```csharp
+var certificate = new X509Certificate2("ca.cert.pem");
 var client = PulsarClient.Builder()
-                         .TrustedCertificateAuthority(new X509Certificate2("ca.cert.pem")) //If the CA is not trusted on the host, you can add it explicitly.
+                         .TrustedCertificateAuthority(certificate) //If the CA is not trusted on the host, you can add it explicitly.
                          .VerifyCertificateAuthority(true) //Default is 'true'
                          .VerifyCertificateName(false)     //Default is 'false'
                          .Build();
@@ -64,4 +65,4 @@ var client = PulsarClient.Builder()
 
 ## Disposing the client
 
-Just call client.Dispose(), but beware that all its consumers, producers and readers will also be disposed.
+Just call await client.DisposeAsync(), but beware that all its consumers, producers and readers will also be disposed.

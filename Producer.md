@@ -9,7 +9,7 @@ Start with creating a [client](Client).
 When creating a producer we have these options:
 
 * ProducerName - Set the producer name. This is optional.
-* InitialSequenceId - Set the initial sequence id. Default is 0.
+* InitialSequenceId - Set the initial sequence id. The default is 0.
 * Topic - Set the topic for this producer. This is required.
 
 Only the topic is required.
@@ -25,11 +25,8 @@ var producer = client.NewProducer()
 ### Create a producer without the builder
 
 ```csharp
-var producerOptions = new ProducerOptions
-{
-    Topic = "persistent://public/default/mytopic"
-};
-var producer = client.CreateProducer(producerOptions);
+var options = new ProducerOptions("persistent://public/default/mytopic");
+var producer = client.CreateProducer(options);
 ```
 
 ## Sending data
@@ -76,4 +73,4 @@ Monitoring the state is recommended and described [here](Monitoring).
 
 ## Disposing the producer
 
-The Producer implements IDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all producers.
+The Producer implements IAsyncDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all producers.

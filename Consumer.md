@@ -9,12 +9,12 @@ Start with creating a [client](Client).
 When creating a consumer we have these options:
 
 * ConsumerName - Set the consumer name. This is optional.
-* InitialPosition - Set initial position for the subscription. Default is 'Latest'.
-* PriorityLevel - Set the priority level for the shared subscription consumer. Default is 0.
-* MessagePrefetchCount - Number of messages that will be prefetched. Default is 1000.
-* ReadCompacted - Whether to read from the compacted topic. Default is false.
+* InitialPosition - Set initial position for the subscription. The default is 'Latest'.
+* PriorityLevel - Set the priority level for the shared subscription consumer. The default is 0.
+* MessagePrefetchCount - Number of messages that will be prefetched. The default is 1000.
+* ReadCompacted - Whether to read from the compacted topic. The default is 'false'.
 * SubscriptionName - Set the subscription name for this consumer. This is required.
-* SubscriptionType - Set the subscription type for this consumer. Default is 'Exclusive'.
+* SubscriptionType - Set the subscription type for this consumer. The default is 'Exclusive'.
 * Topic - Set the topic for this consumer. This is required.
 
 Only the subscription name and topic are required.
@@ -31,21 +31,19 @@ var consumer = client.NewConsumer()
 ### Create a consumer without the builder
 
 ```csharp
-var consumerOptions = new ConsumerOptions
-{
-    SubscriptionName = "MySubscription",
-    Topic = "persistent://public/default/mytopic"
-};
-var consumer = client.CreateConsumer(consumerOptions);
+var options = new ConsumerOptions("MySubscription", "persistent://public/default/mytopic");
+var consumer = client.CreateConsumer(options);
 ```
 
 ## Receiving messages
 
-Just call Receive() and you will get a message:
+Calling 'Messages' on a consumer will return an IAsyncEnumerable.
 
 ```csharp
-var message = await consumer.Receive();
-Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+await foreach (var message in consumer.Messages())
+{
+    Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+}
 ```
 
 The message has these properties:
@@ -108,4 +106,4 @@ Monitoring the state is recommended and described [here](Monitoring).
 
 ## Disposing the consumer
 
-The Consumer implements IDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all consumers.
+The Consumer implements IAsyncDisposable and should be disposed when it's no longer needed. Disposing the client will dispose all consumers.
