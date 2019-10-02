@@ -2,7 +2,7 @@
 
 [Consumers](Consumer), [producers](Producer) and [readers](Reader) all have states that can be monitored. 
 
-Monitoring is recommended because DotPulsar will retry/reconnect on certain fault scenarios indefinitely (switching to the Disconnected state). Some fault conditions are considered final and they will cause DotPulsar to throw an exception and move to a final state, after which it should be disposed.
+Monitoring the state is recommended because DotPulsar will retry/reconnect indefinitely on certain fault scenarios (while first switching to the 'Disconnected' state). Some fault conditions are considered final and they will cause DotPulsar to throw an exception and move to a final state, after which it should be disposed.
 
 Let's have a look at what states they can have.
 
@@ -32,38 +32,38 @@ Let's have a look at what states they can have.
 
 ## How to monitor the state
 
-Monitoring the state is easy, so let's see how to monitor when a consumer changes state:
+Monitoring the state is easy, just call StateChangedFrom or StateChangedTo on a consumer, producer or reader. Let's see how:
 
 ```csharp
-private static async Task MonitorConsumerState(IConsumer consumer, CancellationToken cancellationToken)
+var state = await consumer.StateChangedFrom(ConsumerState.Active, cancellationToken);
+```
+
+Here the variable 'state' will contain the new state. You can monitor going from (StateChangedFrom) and to (StateChangedTo) a specific state. 
+Some states are final, meaning the state can no longer change. For consumers 'Closed', 'Faulted' and 'ReachedEndOfTopic' are final states. When the consumer enters a final state, all monitoring tasks are completed. So if you  are monitoring going to 'Disconnected' and the consumer is 'Closed', then your task will complete and return 'Closed'.
+
+### Monitoring consumer state
+
+```csharp
+private static async ValueTask Monitor(IConsumer consumer, CancellationToken cancellationToken)
 {
     var state = ConsumerState.Disconnected;
 
-    while (true)
+    while (!cancellationToken.IsCancellationRequested)
     {
         state = await consumer.StateChangedFrom(state, cancellationToken);
 
-        switch (state)
+        var stateMessage = state switch
         {
-            case ConsumerState.Active:
-                Console.WriteLine("Consumer is active");
-                break;
-            case ConsumerState.Inactive:
-                Console.WriteLine("Consumer is inactive");
-                break;
-            case ConsumerState.Disconnected:
-                Console.WriteLine("Consumer is disconnected");
-                break;
-            case ConsumerState.Closed:
-                Console.WriteLine("Consumer has closed");
-                break;
-            case ConsumerState.ReachedEndOfTopic:
-                Console.WriteLine("Consumer has reached end of topic");
-                break;
-	        case ConsumerState.Faulted:
-                Console.WriteLine("Consumer has faulted");
-                break;
-        }
+            ConsumerState.Active => "The consumer is active",
+            ConsumerState.Inactive => "The consumer is inactive",
+            ConsumerState.Disconnected => "The consumer is disconnected",
+            ConsumerState.Closed => "The consumer has closed",
+            ConsumerState.ReachedEndOfTopic => "The consumer has reached end of topic",
+            ConsumerState.Faulted => "The consumer has faulted",
+            _ => $"The consumer has an unknown state '{state}'"
+        };
+
+        Console.WriteLine(stateMessage);
 
         if (consumer.IsFinalState(state))
             return;
@@ -71,5 +71,59 @@ private static async Task MonitorConsumerState(IConsumer consumer, CancellationT
 }
 ```
 
-Here the variable 'state' will contain the new state. You can monitor going From (StateChangedFrom) and To (StateChangedTo) a state. 
-Some states are final, meaning the state can no longer change. For consumers 'Closed', 'Faulted' and 'ReachedEndOfTopic' are final states. When the consumer enters a final state, all monitoring tasks are completed. So if you e.g. are monitoring going to 'Disconnected' and the consumer is 'Closed', then your task will complete and return 'Closed'.
+### Monitoring reader state
+
+```csharp
+private static async ValueTask Monitor(IReader reader, CancellationToken cancellationToken)
+{
+    var state = ReaderState.Disconnected;
+
+    while (!cancellationToken.IsCancellationRequested)
+    {
+        state = await reader.StateChangedFrom(state, cancellationToken);
+
+        var stateMessage = state switch
+        {
+            ReaderState.Connected => "The reader is connected",
+            ReaderState.Disconnected => "The reader is disconnected",
+            ReaderState.Closed => "The reader has closed",
+            ReaderState.ReachedEndOfTopic => "The reader has reached end of topic",
+            ReaderState.Faulted => "The reader has faulted",
+            _ => $"The reader has an unknown state '{state}'"
+        };
+
+        Console.WriteLine(stateMessage);
+
+        if (reader.IsFinalState(state))
+            return;
+    }
+}
+```
+
+### Monitoring producer state
+
+```csharp
+private static async ValueTask Monitor(IProducer producer, CancellationToken cancellationToken)
+{
+    var state = ProducerState.Disconnected;
+
+    while (!cancellationToken.IsCancellationRequested)
+    {
+        state = await producer.StateChangedFrom(state, cancellationToken);
+
+        var stateMessage = state switch
+        {
+            ProducerState.Connected => $"The producer is connected",
+            ProducerState.Disconnected => $"The producer is disconnected",
+            ProducerState.Closed => $"The producer has closed",
+            ProducerState.Faulted => $"The producer has faulted",
+            _ => $"The producer has an unknown state '{state}'"
+        };
+
+        Console.WriteLine(stateMessage);
+
+        if (producer.IsFinalState(state))
+            return;
+    }
+}
+```
