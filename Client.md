@@ -51,7 +51,24 @@ var client = PulsarClient.Builder()
 
 ## Authentication
 
-Apache Pulsar support TLS, Athenz, Kerberos and JSON Web Token authentication. Currently, DotPulsar supports the latter.
+Apache Pulsar supports TLS, Athenz, Kerberos and JSON Web Token authentication. Currently, DotPulsar supports TLS and JSON Web Token authentication.
+
+### TLS authentication
+
+If you have followed [Authentication using TLS](https://pulsar.apache.org/docs/en/security-tls-authentication/) then you end up with a certificate and a key. If you want to use these from .NET/DotPulsar, then the easiest way is to create an unencrypted and passwordless pfx file.
+
+```
+openssl pkcs12 -export -keypbe NONE -certpbe NONE -out admin.pfx -inkey admin.key.pem -in admin.cert.pem -passout pass:
+```
+
+Use admin.pfx to create an X509Certificate2 and pass it to DotPulsar.
+
+```csharp
+var clientCertificate = new X509Certificate2("admin.pfx");
+var client = PulsarClient.Builder()
+                         .AuthenticateUsingClientCertificate(clientCertificate)
+                         .Build();
+```
 
 ### JSON Web Token authentication
 
