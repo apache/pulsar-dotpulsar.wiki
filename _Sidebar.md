@@ -4,3 +4,4 @@
 * [Consumer](Consumer)
 * [Reader](Reader)
 * [Monitoring](Monitoring)
+* [Resilience](Resilience)
