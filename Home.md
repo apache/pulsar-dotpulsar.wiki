@@ -1,6 +1,6 @@
 # DotPulsar
 
-Just need a quick "Hello world" example? We have one in the [README.md](https://github.com/danske-commodities/dotpulsar/blob/master/README.md).
+Just need a quick "Hello world" example? We have one in the [README.md](https://github.com/apache/pulsar-dotpulsar/blob/master/README.md).
 
 Let's dive into DotPulsar. The first thing you will be needing is a [client](Client) and from there you will be able to create [consumers](Consumer), [producers](Producer) and [readers](Reader).
 
