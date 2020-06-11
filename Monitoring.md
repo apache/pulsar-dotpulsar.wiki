@@ -35,11 +35,11 @@ Let's have a look at what states they can have.
 Monitoring the state is easy, just call StateChangedFrom or StateChangedTo on a consumer, producer or reader. Let's see how:
 
 ```csharp
-var state = await consumer.StateChangedFrom(ConsumerState.Active, cancellationToken);
+var stateChanged = await consumer.StateChangedFrom(ConsumerState.Active, cancellationToken);
 ```
 
-Here the variable 'state' will contain the new state. You can monitor going from (StateChangedFrom) and to (StateChangedTo) a specific state. 
-Some states are final, meaning the state can no longer change. For consumers 'Closed', 'Faulted' and 'ReachedEndOfTopic' are final states. When the consumer enters a final state, all monitoring tasks are completed. So if you  are monitoring going to 'Disconnected' and the consumer is 'Closed', then your task will complete and return 'Closed'.
+The variable 'stateChanged' will tell us both which consumer changed state and to which state.
+Some states are final, meaning the state can no longer change. For consumers 'Closed', 'Faulted' and 'ReachedEndOfTopic' are final states. When the consumer enters a final state, all monitoring tasks are completed. So if you are monitoring going to 'Disconnected' and the consumer is 'Closed', then your task will complete and return 'Closed'.
 
 ### Monitoring consumer state
 
@@ -50,7 +50,8 @@ private static async ValueTask Monitor(IConsumer consumer, CancellationToken can
 
     while (!cancellationToken.IsCancellationRequested)
     {
-        state = await consumer.StateChangedFrom(state, cancellationToken);
+        var stateChanged = await consumer.StateChangedFrom(state, cancellationToken);
+        state = stateChanged.ConsumerState;
 
         var stateMessage = state switch
         {
@@ -80,7 +81,8 @@ private static async ValueTask Monitor(IReader reader, CancellationToken cancell
 
     while (!cancellationToken.IsCancellationRequested)
     {
-        state = await reader.StateChangedFrom(state, cancellationToken);
+        var stateChanged = await reader.StateChangedFrom(state, cancellationToken);
+        state = stateChanged.ReaderState;
 
         var stateMessage = state switch
         {
@@ -109,7 +111,8 @@ private static async ValueTask Monitor(IProducer producer, CancellationToken can
 
     while (!cancellationToken.IsCancellationRequested)
     {
-        state = await producer.StateChangedFrom(state, cancellationToken);
+        var stateChanged = await producer.StateChangedFrom(state, cancellationToken);
+        state = stateChanged.ProducerState;
 
         var stateMessage = state switch
         {
