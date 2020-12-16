@@ -1,6 +1,7 @@
 # Resilience
 
-DotPulsar will under some circumstances try to connect/reconnect or retry an operation (like sending or acknowledging a message) indefinitely. We try our hardest to give some sensible defaults, but if we are uncertain as to what is wrong, we choose to fault the producer/consumer/reader (which will change their state to 'Faulted'). This is necessary to prevent an endless loop that the user is totally unaware of.
+DotPulsar will under some circumstances try to connect/reconnect or retry an operation (like sending or acknowledging a message) indefinitely.
+We try our hardest to give some sensible defaults, but if we are uncertain as to what is wrong, we choose to fault the producer/consumer/reader (which will change their state to 'Faulted'). This is necessary to prevent an endless loop that the user is totally unaware of.
 However we can't foresee all scenarios and the wanted behavior will certainly vary on a per-use-case basis, so naturally, we will provide you with the option of overwriting the defaults.
 When creating a PulsarClient you can optionally add an exception handler. This handler will get the chance to evaluate the exception before the default handler. Here's how it's done.
 
@@ -42,9 +43,28 @@ Please note that the same instance is used for all producers, consumers and read
 ```csharp
 var retryInterval = TimeSpan.FromSeconds(5);
 var customExceptionHandler = new CustomExceptionHandler(retryInterval);
-var client = PulsarClient.Builder()
-                         .ExceptionHandler(customExceptionHandler)
-                         .Build();
+await using var client = PulsarClient.Builder()
+                                     .ExceptionHandler(customExceptionHandler)
+                                     .Build();
 ```
 
 Multiple exception handlers can be added. They will be called in the same order as they were added.
+
+## Using the ExceptionHandler shortcuts
+
+Explicitly implementing the IHandleException interface can be a bit verbose, so on the IPulsarClientBuilder we have created a shortcut.
+
+```csharp
+await using var client = PulsarClient.Builder()
+                                     .ExceptionHandler(CustomExceptionHandler)
+                                     .Build(); //Connecting to pulsar://localhost:6650
+```
+
+Both Action\<ExceptionContext\> and Func\<ExceptionContext, ValueTask\> are supported.
+
+```csharp
+private void CustomExceptionHandler(ExceptionContext exceptionContext)
+{
+    Console.WriteLine("I got this awesome exception: " + exceptionContext.Exception);
+}
+```
