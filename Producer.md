@@ -47,7 +47,7 @@ We have quite a few options in regards to metadata:
 * OrderingKey - Set the ordering key of the message for message dispatch in SubscriptionType.KeyShared mode.
 * SequenceId - Set the sequence id of the message.
 
-Besides these, you can also specify custom metadata. Let's see how.
+Besides these, we can also specify custom metadata. Let's see how.
 
 ### Sending data with custom metadata using the builder
 

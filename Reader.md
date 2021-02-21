@@ -16,9 +16,9 @@ When creating a reader we have these options:
 
 Only the start message id and topic are required.
 
-The class 'MessageId' has a public constructor and four properties: LedgerId, EntryId, Partition and BatchIndex. This enables you to save and create a MessageId and use it as the starting point for a reader (StartMessageId).
-If you want to start at the beginning of the topic, use the static MessageId.Earliest as StartMessageId.
-If you want to start at the end of the topic, use the static MessageId.Latest as StartMessageId.
+The class 'MessageId' has a public constructor and four properties: LedgerId, EntryId, Partition and BatchIndex. This enables us to save and create a MessageId and use it as the starting point for a reader (StartMessageId).
+If we want to start at the beginning of the topic, then use the static MessageId.Earliest as StartMessageId.
+If we want to start at the end of the topic, then use the static MessageId.Latest as StartMessageId.
 
 ### Create a reader using the builder
 
@@ -38,7 +38,20 @@ var reader = client.CreateReader(options);
 
 ## Receiving messages
 
-Calling 'Messages' on a reader will return an IAsyncEnumerable.
+We can either 'Receive' a single message or have an IAsyncEnumerable for 'Messages'.
+
+### Receive a single message
+
+If we just want a single message.
+
+```csharp
+var message = await reader.Receive();
+Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+```
+
+### Receive messages as an IAsyncEnumerable
+
+There's an extension method in "DotPulsar.Extensions" for reading messages as an IAsyncEnumerable.
 
 ```csharp
 await foreach (var message in reader.Messages())

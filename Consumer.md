@@ -1,6 +1,6 @@
 # Consumer
 
-Need to get messages from Pulsar and acknowledge them, so that Pulsar can keep track of your progress? Then a consumer is what you want.
+Need to get messages from Pulsar and acknowledge them, so that Pulsar can keep track of your progress? Then a consumer is what we want.
 
 ## Creating a consumer
 
@@ -37,7 +37,20 @@ var consumer = client.CreateConsumer(options);
 
 ## Receiving messages
 
-Calling 'Messages' on a consumer will return an IAsyncEnumerable.
+We can either 'Receive' a single message or have an IAsyncEnumerable for 'Messages'.
+
+### Receive a single message
+
+If we just want a single message.
+
+```csharp
+var message = await consumer.Receive();
+Console.WriteLine("Received: " + Encoding.UTF8.GetString(message.Data.ToArray()));
+```
+
+### Receive messages as an IAsyncEnumerable
+
+There's an extension method in "DotPulsar.Extensions" for reading messages as an IAsyncEnumerable.
 
 ```csharp
 await foreach (var message in consumer.Messages())
@@ -60,7 +73,7 @@ The message has these properties:
 
 ## Acknowledging messages
 
-You have two options when acknowledging messages.
+We have two options when acknowledging messages.
 
 ### Single acknowledgment
 
@@ -78,7 +91,7 @@ To acknowledge all messages up to and include then provided message:
 await consumer.AcknowledgeCumulative(message);
 ```
 
-Please do note: You can't do this if the subscription is shared!
+Please do note: We can't do this if the subscription is shared!
 
 ## Seeking
 
@@ -88,7 +101,7 @@ Need to reset the cursor? What's easy:
 await consumer.Seek(MessageId.Earliest); // Provide the message-id to reset to.
 ```
 
-Please do note: When seeking you will shortly be disconnected, as that's how Pulsar handles seek requests.
+Please do note: When seeking we will shortly be disconnected, as that's how Pulsar handles seek requests.
 
 ## Unsubscribing
 
@@ -98,7 +111,7 @@ As easy as:
 await consumer.Unsubscribe();
 ```
 
-Please do note: You can't use the consumer after unsubscribing and therefore should dispose it.
+Please do note: We can't use the consumer after unsubscribing and therefore should dispose it.
 
 ## Monitoring consumer state
 

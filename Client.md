@@ -2,7 +2,7 @@
 
 The first thing we need is a client and from the client, we can create [consumers](Consumer), [producers](Producer) and [readers](Reader). 
 Every client has its own connection pool, so consumers, producers and readers will share connections to Pulsar brokers.
-If, for performance reasons, you need a dedicated connection for a consumer/producer/reader to a broker, just create a client only for that consumer/producer/reader.
+If, for performance reasons, we need a dedicated connection for a consumer/producer/reader to a broker, just create a client only for that consumer/producer/reader.
 
 ## Creating a client
 
@@ -14,7 +14,7 @@ var client = PulsarClient.Builder().Build();
 
 The code above will create a client connection to "pulsar://localhost:6650" and will assume that "localhost" is a standalone cluster.
 
-Using the builder, you can specify these two options:
+Using the builder, we can specify these two options:
 
 * ServiceUrl - The service URL for the Pulsar cluster. The default is "pulsar://localhost:6650".
 * RetryInterval - The time to wait before retrying an operation or a reconnect. The default is 3 seconds.
@@ -43,7 +43,7 @@ When establishing an encrypted connection, we have some options regarding verifi
 ```csharp
 var certificate = new X509Certificate2("ca.cert.pem");
 var client = PulsarClient.Builder()
-                         .TrustedCertificateAuthority(certificate) //If the CA is not trusted on the host, you can add it explicitly.
+                         .TrustedCertificateAuthority(certificate) //If the CA is not trusted on the host, we can add it explicitly.
                          .VerifyCertificateAuthority(true) //Default is 'true'
                          .VerifyCertificateName(false)     //Default is 'false'
                          .Build();
@@ -55,7 +55,7 @@ Apache Pulsar supports TLS, Athenz, Kerberos and JSON Web Token authentication. 
 
 ### TLS authentication
 
-If you have followed [Authentication using TLS](https://pulsar.apache.org/docs/en/security-tls-authentication/) then you end up with a certificate and a key. If you want to use these from .NET/DotPulsar, then the easiest way is to create an unencrypted and passwordless pfx file.
+If TLS authentication have been setup up following [Authentication using TLS](https://pulsar.apache.org/docs/en/security-tls-authentication/) then we end up with a certificate and a key. If we want to use these from .NET/DotPulsar, then the easiest way is to create an unencrypted and passwordless pfx file.
 
 ```
 openssl pkcs12 -export -keypbe NONE -certpbe NONE -out admin.pfx -inkey admin.key.pem -in admin.cert.pem -passout pass:

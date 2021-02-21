@@ -2,8 +2,8 @@
 
 DotPulsar will under some circumstances try to connect/reconnect or retry an operation (like sending or acknowledging a message) indefinitely.
 We try our hardest to give some sensible defaults, but if we are uncertain as to what is wrong, we choose to fault the producer/consumer/reader (which will change their state to 'Faulted'). This is necessary to prevent an endless loop that the user is totally unaware of.
-However we can't foresee all scenarios and the wanted behavior will certainly vary on a per-use-case basis, so naturally, we will provide you with the option of overwriting the defaults.
-When creating a PulsarClient you can optionally add an exception handler. This handler will get the chance to evaluate the exception before the default handler. Here's how it's done.
+However we can't foresee all scenarios and the wanted behavior will certainly vary on a per-use-case basis, so naturally, we will provide the option of overwriting the defaults.
+When creating a PulsarClient we can optionally add an exception handler. This handler will get the chance to evaluate the exception before the default handler. Here's how it's done.
 
 ## Implementing IHandleException
 
@@ -30,9 +30,9 @@ public sealed class CustomExceptionHandler : IHandleException
 ```
 
 Setting ExceptionContext.ExceptionHandled to true will ensure that no other exception handlers (including the default) will be called afterward.  
-ExceptionContext.Result can be set to Retry (will retry), Rethrow (will rethrow the exception and fault the producer/consumer/reader) or ThrowException (will throw ExceptionContext.Exception and fault the producer/consumer/reader. ExceptionContext.Exception has a public setter, just in case you want to convert the exception to something else).
+ExceptionContext.Result can be set to Retry (will retry), Rethrow (will rethrow the exception and fault the producer/consumer/reader) or ThrowException (will throw ExceptionContext.Exception and fault the producer/consumer/reader. ExceptionContext.Exception has a public setter, just in case we want to convert the exception to something else).
 
-You can also use ExceptionHandlers for logging and/or enriching the exception.
+We can also use ExceptionHandlers for logging and/or enriching the exception.
 
 All there is left to do now is to add the exception handler when creating the PulsarClient.
 

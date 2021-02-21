@@ -1,16 +1,18 @@
 # DotPulsar
 
-Just need a quick "Hello world" example? We have one in the [README.md](https://github.com/apache/pulsar-dotpulsar/blob/master/README.md).
+Just need a quick "Hello world" example? We have one in the [README](https://github.com/apache/pulsar-dotpulsar/blob/master/README.md) file.
+Also, check out the [changelog](https://github.com/apache/pulsar-dotpulsar/blob/master/CHANGELOG.md) to see what's new and upcoming.
 
-Let's dive into DotPulsar. The first thing you will be needing is a [client](Client) and from there you will be able to create [consumers](Consumer), [producers](Producer) and [readers](Reader).
-
+Let's dive into DotPulsar. The first thing we will be needing is a [client](Client) and from there we will be able to create [consumers](Consumer), [producers](Producer) and [readers](Reader).
 One thing to note about DotPulsar is how retries and reconnects are handled, which is covered in [monitoring](Monitoring) and [resilience](Resilience).
+Lastly, DotPular supports all the compression options but please read [compression](Compression) to learn how to enable them.
 
 ## Contributing
 
-Got comments on the documentation? Or the code? Got a great idea? Or just an interesting thought? Need something added to the roadmap? Or want a future feature prioritized? All inputs are welcome and we encourage you to get in touch!
+Want to comments on the documentation or the code? Got a great idea or just an interesting thought? Need something added to the roadmap or want a future feature prioritized? All inputs are welcome and we encourage you to get in touch!
 
-You can write us to directly at opensource@danskecommodities.com or post a question on [StackOverflow](https://stackoverflow.com/).
+You can write us directly at opensource@danskecommodities.com or post a question on [StackOverflow](https://stackoverflow.com/).
+We can also be found in the #dev-dotpulsar channel at the Apache Pulsar [Slack instance](https://pulsar.apache.org/contact/).
 
 ## Original work by Danske Commodities
 

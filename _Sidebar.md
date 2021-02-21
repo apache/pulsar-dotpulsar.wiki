@@ -5,3 +5,4 @@
 * [Reader](Reader)
 * [Monitoring](Monitoring)
 * [Resilience](Resilience)
+* [Compression](Compression)
