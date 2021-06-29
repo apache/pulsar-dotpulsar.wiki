@@ -29,6 +29,7 @@ Let's have a look at the different states before we dive into monitoring them.
 
 * Closed (The producer or PulsarClient has been disposed)
 * Connected (All is well)
+* PartiallyConnected (Some of the sub-producers are disconnected)
 * Disconnected (The connection was lost and attempts are being made to reconnect)
 * Faulted (An unrecoverable error has occurred)
 
