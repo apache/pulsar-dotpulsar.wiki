@@ -5,7 +5,7 @@ Also, check out the [changelog](https://github.com/apache/pulsar-dotpulsar/blob/
 
 Let's dive into DotPulsar. The first thing we will be needing is a [client](Client) and from there we will be able to create [consumers](Consumer), [producers](Producer) and [readers](Reader).
 One thing to note about DotPulsar is how retries and reconnects are handled, which is covered in [monitoring](Monitoring) and [resilience](Resilience).
-Lastly, DotPular supports all the compression options but please read [compression](Compression) to learn how to enable them.
+Lastly, DotPular supports [tracing](Tracing) and all the compression options but please read [compression](Compression) to learn how to enable them.
 
 ## Contributing
 

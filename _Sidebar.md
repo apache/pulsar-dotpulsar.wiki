@@ -6,3 +6,4 @@
 * [Monitoring](Monitoring)
 * [Resilience](Resilience)
 * [Compression](Compression)
+* [Tracing](Tracing)
