@@ -7,3 +7,4 @@
 * [Resilience](Resilience)
 * [Compression](Compression)
 * [Tracing](Tracing)
+* [Metrics](Metrics)

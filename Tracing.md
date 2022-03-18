@@ -2,6 +2,8 @@
 
 DotPulsar support tracing from version 2.0.0 following the [guidelines](https://github.com/open-telemetry/opentelemetry-specification/blob/main/specification/trace/semantic_conventions/messaging.md) from the [OpenTelemetry](https://opentelemetry.io/) project.
 
+## Enabling tracing
+
 All that's needed for tracing to work is to add the 'DotPulsar' source to OpenTelemetry's TracerProviderBuilder.
 
 ```csharp
