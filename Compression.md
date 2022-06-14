@@ -4,12 +4,12 @@ DotPulsar support compression from version 0.11.0 (released 2021-02-21).
 
 ## Enabling compression
 
-All we have to do is install the needed (or all) NuGet packages listed below and DotPulsar will automatically detect them.
+All we have to do is install the needed NuGet packages listed below and DotPulsar will automatically detect them.
 
 * LZ4    - by adding the NuGet package [K4os.Compression.LZ4](https://www.nuget.org/packages/K4os.Compression.LZ4/)
 * SNAPPY - by adding the NuGet package [IronSnappy](https://www.nuget.org/packages/IronSnappy/)
 * ZLIB   - by adding the NuGet package [DotNetZip](https://www.nuget.org/packages/DotNetZip/)
-* ZSTD   - by adding the NuGet package [ZstdNet](https://www.nuget.org/packages/ZstdNet/)
+* ZSTD   - by adding the NuGet package [ZstdNet](https://www.nuget.org/packages/ZstdNet) or [ZstdSharp.Port](https://www.nuget.org/packages/ZstdSharp.Port)
 
 ## Why doesn't DotPulsar just include them by default?
 
