@@ -14,7 +14,13 @@ Most will, like the sample applications in the repository, just use the first op
 
 ## States
 
-Let's have a look at the different states before we dive into monitoring them.
+Let’s take a look at the different states before we dive into monitoring them.
+
+When a topic is partitioned, the number of sub-consumers, producers, or readers created is equal to the number of partitions with each of them tracking their own internal state. Therefore, a non-partitioned topic will only have one, while a topic with three partitions will have three.
+
+It’s important to keep in mind that the state of one of the sub-consumers, producers, or readers could affect the overall state. For example, if a consumer connected to a topic with three partitions and all of them are in the Active state, the overall state is Active. But if one is Faulted, all of them are.
+
+The state ReachedEndOfTopic can co-exist with other states.
 
 ### Consumer states
 
@@ -22,24 +28,51 @@ Let's have a look at the different states before we dive into monitoring them.
 * Inactive (All is well. The subscription type is 'Failover' and we are not the active consumer)
 * Closed (The consumer or PulsarClient has been disposed)
 * Disconnected (The connection was lost and attempts are being made to reconnect)
+* PartiallyConnected (Some of the sub-consumers are disconnected)
 * Faulted (An unrecoverable error has occurred)
 * ReachedEndOfTopic (No more messages will be delivered)
+
+| Consumer state |                     |              |                     |
+|----------------|---------------------|--------------|---------------------|
+| Active         | Inactive            | Disconnected | Overall state       |
+| X              |                     | X            | PartiallyConnected  |
+| X              | X                   |              | Inactive            |
+|                | X                   | X            | PartiallyConnected  |
+| X              | X                   | X            | PartiallyConnected  |
 
 ### Producer states
 
 * Closed (The producer or PulsarClient has been disposed)
 * Connected (All is well)
-* PartiallyConnected (Some of the sub-producers are disconnected)
 * Disconnected (The connection was lost and attempts are being made to reconnect)
+* PartiallyConnected (Some of the sub-producers are disconnected)
 * Faulted (An unrecoverable error has occurred)
+* WaitingForExclusive (The producer is connected but waiting for exclusive access)
+* Fenced (The producer has been fenced by the broker)
+
+| Producer state |                     |              |                     |
+|----------------|---------------------|--------------|---------------------|
+| Connected      | WaitingForExclusive | Disconnected | Overall state       |
+| X              |                     | X            | PartiallyConnected  |
+| X              | X                   |              | WaitingForExclusive |
+|                | X                   | X            | PartiallyConnected  |
+| X              | X                   | X            | PartiallyConnected  |
+
+If one sub-producer is fenced, then all sub-producers are fenced.
 
 ### Reader states
 
 * Closed (The reader or PulsarClient has been disposed)
 * Connected: (All is well)
 * Disconnected (The connection was lost and attempts are being made to reconnect)
+* PartiallyConnected (Some of the sub-readers are disconnected)
 * Faulted (An unrecoverable error has occurred)
 * ReachedEndOfTopic (No more messages will be delivered)
+
+| Reader state   |                     |                     |
+|----------------|---------------------|---------------------|
+| Connected      | Disconnected        | Overall state       |
+| X              | X                   | PartiallyConnected  |
 
 ## How to monitor the state using StateChangeHandler
 
@@ -67,19 +100,7 @@ await using var consumer = client.NewConsumer()
 ```csharp
 private static void Monitor(ConsumerStateChanged stateChanged, CancellationToken cancellationToken)
 {
-    var stateMessage = stateChanged.ConsumerState switch
-    {
-        ConsumerState.Active => "is active",
-        ConsumerState.Inactive => "is inactive",
-        ConsumerState.Disconnected => "is disconnected",
-        ConsumerState.Closed => "has closed",
-        ConsumerState.ReachedEndOfTopic => "has reached end of topic",
-        ConsumerState.Faulted => "has faulted",
-        _ => $"has an unknown state '{stateChanged.ConsumerState}'"
-    };
-
-    var topic = stateChanged.Consumer.Topic;
-    Console.WriteLine($"The consumer for topic '{topic}' " + stateMessage);
+    Console.WriteLine($"The consumer for topic '{stateChanged.Consumer.Topic}' changed state to '{stateChanged.ConsumerState}'");
 }
 ```
 
@@ -88,18 +109,7 @@ private static void Monitor(ConsumerStateChanged stateChanged, CancellationToken
 ```csharp
 private static void Monitor(ReaderStateChanged stateChanged, CancellationToken cancellationToken)
 {
-    var stateMessage = stateChanged.ReaderState switch
-    {
-        ReaderState.Connected => "is connected",
-        ReaderState.Disconnected => "is disconnected",
-        ReaderState.Closed => "has closed",
-        ReaderState.ReachedEndOfTopic => "has reached end of topic",
-        ReaderState.Faulted => "has faulted",
-        _ => $"has an unknown state '{stateChanged.ReaderState}'"
-    };
-
-    var topic = stateChanged.Reader.Topic;
-    Console.WriteLine($"The reader for topic '{topic}' " + stateMessage);
+    Console.WriteLine($"The reader for topic '{stateChanged.Reader.Topic}' changed state to '{stateChanged.ReaderState}'");
 }
 ```
 
@@ -108,17 +118,7 @@ private static void Monitor(ReaderStateChanged stateChanged, CancellationToken c
 ```csharp
 private static void Monitor(ProducerStateChanged stateChanged, CancellationToken cancellationToken)
 {
-    var stateMessage = stateChanged.ProducerState switch
-    {
-        ProducerState.Connected => "is connected",
-        ProducerState.Disconnected => "is disconnected",
-        ProducerState.Closed => "has closed",
-        ProducerState.Faulted => "has faulted",
-        _ => $"has an unknown state '{stateChanged.ProducerState}'"
-    };
-
-    var topic = stateChanged.Producer.Topic;
-    Console.WriteLine($"The producer for topic '{topic}' " + stateMessage);
+    Console.WriteLine($"The producer for topic '{stateChanged.Producer.Topic}' changed state to '{stateChanged.ProducerState}'");
 }
 ```
 
@@ -151,18 +151,7 @@ private static async ValueTask Monitor(IConsumer consumer, CancellationToken can
         var stateChanged = await consumer.StateChangedFrom(state, cancellationToken);
         state = stateChanged.ConsumerState;
 
-        var stateMessage = state switch
-        {
-            ConsumerState.Active => "The consumer is active",
-            ConsumerState.Inactive => "The consumer is inactive",
-            ConsumerState.Disconnected => "The consumer is disconnected",
-            ConsumerState.Closed => "The consumer has closed",
-            ConsumerState.ReachedEndOfTopic => "The consumer has reached end of topic",
-            ConsumerState.Faulted => "The consumer has faulted",
-            _ => $"The consumer has an unknown state '{state}'"
-        };
-
-        Console.WriteLine(stateMessage);
+        Console.WriteLine($"The consumer for topic '{stateChanged.Consumer.Topic}' changed state to '{stateChanged.ConsumerState}'");
 
         if (consumer.IsFinalState(state))
             return;
@@ -182,17 +171,7 @@ private static async ValueTask Monitor(IReader reader, CancellationToken cancell
         var stateChanged = await reader.StateChangedFrom(state, cancellationToken);
         state = stateChanged.ReaderState;
 
-        var stateMessage = state switch
-        {
-            ReaderState.Connected => "The reader is connected",
-            ReaderState.Disconnected => "The reader is disconnected",
-            ReaderState.Closed => "The reader has closed",
-            ReaderState.ReachedEndOfTopic => "The reader has reached end of topic",
-            ReaderState.Faulted => "The reader has faulted",
-            _ => $"The reader has an unknown state '{state}'"
-        };
-
-        Console.WriteLine(stateMessage);
+        Console.WriteLine($"The reader for topic '{stateChanged.Reader.Topic}' changed state to '{stateChanged.ReaderState}'");
 
         if (reader.IsFinalState(state))
             return;
@@ -212,19 +191,24 @@ private static async ValueTask Monitor(IProducer producer, CancellationToken can
         var stateChanged = await producer.StateChangedFrom(state, cancellationToken);
         state = stateChanged.ProducerState;
 
-        var stateMessage = state switch
-        {
-            ProducerState.Connected => $"The producer is connected",
-            ProducerState.Disconnected => $"The producer is disconnected",
-            ProducerState.Closed => $"The producer has closed",
-            ProducerState.Faulted => $"The producer has faulted",
-            _ => $"The producer has an unknown state '{state}'"
-        };
-
-        Console.WriteLine(stateMessage);
+        Console.WriteLine($"The producer for topic '{stateChanged.Producer.Topic}' changed state to '{stateChanged.ProducerState}'");
 
         if (producer.IsFinalState(state))
             return;
     }
 }
+```
+
+### Delay the monitor using DelayedStateMonitor
+
+The DelayedStateMonitor extension method sets up a delayed state monitor for the Consumer, Reader, or Producer. 
+This is the recommended way of ignoring short disconnects that are expected when working with a distributed system.
+
+```csharp
+    _ = consumer.DelayedStateMonitor(       // Recommended way of ignoring the short disconnects expected when working with a distributed system
+        ConsumerState.Active,               // Operational state
+        TimeSpan.FromSeconds(5),            // The amount of time allowed in non-operational state before we act
+        _logger.ConsumerLostConnection,     // Invoked if we are NOT back in operational state after 5 seconds
+        _logger.ConsumerRegainedConnection, // Invoked when we are in operational state again
+        cancellationToken);
 ```
