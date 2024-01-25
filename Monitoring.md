@@ -49,6 +49,7 @@ The state ReachedEndOfTopic can co-exist with other states.
 * Faulted (An unrecoverable error has occurred)
 * WaitingForExclusive (The producer is connected but waiting for exclusive access)
 * Fenced (The producer has been fenced by the broker)
+* ReachedEndOfTopic (No more messages will be delivered)
 
 | Producer state |                     |              |                     |
 |----------------|---------------------|--------------|---------------------|
