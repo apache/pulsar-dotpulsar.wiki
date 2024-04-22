@@ -27,3 +27,15 @@ The conversation id can optionally be set via the 'SetConversationId' extension 
 
 If the 'DotPulsar' source is active a consumer trace will be created when processing messages with the 'Process' extension method for IConsumer\<TMessage\>.
 If the conversion id was added to the message's metadata, it will automatically be added to the trace.
+
+## Linking the 'Send trace' and 'Process trace'
+
+ DotPulsar can be configured to link the trace created when processing the message to the trace created when the message was sent.
+
+### Attaching trace info to the message
+
+To add trace information to the message's metadata when sending just set 'AttachTraceInfoToMessages' on the ProducerBuilder to true.
+
+### Linking while processing
+
+To link the process trace to the send trace use the 'Process' extension method for IConsumer and set 'LinkTraces' on the ProcessingOptions to true.
